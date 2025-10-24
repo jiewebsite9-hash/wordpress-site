@@ -1,0 +1,4 @@
+.synlang-switcher { position: fixed; right: 16px; bottom: 16px; z-index: 9999; }
+.synlang-switcher a, .synlang-switcher select { padding: 6px 10px; border-radius: 8px; }
+.synlang-switcher .pill { display:inline-block; margin:2px; border:1px solid #ddd; text-decoration:none; }
+.synlang-switcher .active { font-weight:600; border-color:#333; }

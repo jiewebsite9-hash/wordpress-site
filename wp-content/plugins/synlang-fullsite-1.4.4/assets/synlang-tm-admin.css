@@ -1,0 +1,6 @@
+
+.synmem-tags{display:inline-flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.synmem-tag{background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:2px 8px;font-size:12px}
+.synmem-tag button{margin-left:6px;border:0;background:transparent;cursor:pointer}
+.synmem-chipwrap{display:inline-block;border:1px solid #e5e7eb;border-radius:6px;padding:6px}
+.synmem-chipwrap input[type=search]{border:0;outline:0}
