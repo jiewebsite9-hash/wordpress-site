@@ -70,6 +70,7 @@ add_action('rest_api_init', function(){
 // Admin export (CSV/JSON) and import (CSV)
 add_action('admin_post_synlang_memory_export', function(){
     if (!current_user_can('manage_options')) wp_die('forbidden');
+    check_admin_referer('synlang_memory_export');
     $fmt = isset($_GET['fmt']) ? sanitize_text_field($_GET['fmt']) : 'csv';
     global $wpdb; $table = \Synlang_Lite_Memory::table();
     $rows = $wpdb->get_results("SELECT source_lang,target_lang,source_text,translated_text,hits,updated_at FROM $table ORDER BY updated_at DESC", ARRAY_A);
@@ -89,6 +90,7 @@ add_action('admin_post_synlang_memory_export', function(){
 
 add_action('admin_post_synlang_memory_import', function(){
     if (!current_user_can('manage_options')) wp_die('forbidden');
+    check_admin_referer('synlang_memory_import');
     if (empty($_FILES['file']['tmp_name'])) wp_die('no file');
 
     $content = file_get_contents($_FILES['file']['tmp_name']);
@@ -162,6 +164,7 @@ add_action('admin_post_synlang_memory_import_strategy', function(){
 
 add_action('admin_post_synlang_memory_batch_replace', function(){
     if (!current_user_can('manage_options')) wp_die('forbidden');
+    check_admin_referer('synlang_memory_batch_replace');
 
     global $wpdb; $table = \Synlang_Lite_Memory::table();
 

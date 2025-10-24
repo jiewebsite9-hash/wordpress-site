@@ -262,6 +262,29 @@ if (!function_exists('synlang_lite_prefix_url_for_lang')) {
             $path = preg_replace('~^/'.preg_quote($first,'~').'/~i', '/', $path);
         }
 
+        $is_relative = empty($parsed['scheme']) && empty($parsed['host']);
+
+        // Skip reserved WordPress endpoints (admin, login, APIs)
+        $trimmed_path = ltrim($path, '/');
+        $first_segment = strtolower(strtok($trimmed_path, '/?#'));
+        $reserved = [
+            'wp-admin',
+            'wp-login.php',
+            'wp-signup.php',
+            'wp-register.php',
+            'wp-json',
+            'wp-cron.php',
+            'wp-comments-post.php',
+            'xmlrpc.php',
+        ];
+        $is_reserved = $first_segment && in_array($first_segment, $reserved, true);
+        if ($is_reserved || strpos($trimmed_path, 'wp-admin/') === 0) {
+            // Restore original style (relative vs absolute)
+            $prefixed = ($path === '') ? '/' : $path;
+            $result = $prefixed . $query . $frag;
+            return $is_relative ? $result : ($scheme.'://'.$host.$result);
+        }
+
         // If target is default language -> no prefix
         if ($target && strtolower($target) !== strtolower($default)) {
             $prefix = $langs[$target]['prefix'] ?? ('/'.$target.'/');
