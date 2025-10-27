@@ -143,7 +143,31 @@ class Synlang_Lite_Memory {
         echo '<p><label>译文</label><br><textarea name="translated_text" rows="3" style="width:100%">'.esc_textarea($edit_row['translated_text'] ?? '').'</textarea></p>';
         echo '<p><button class="button button-primary">保存</button></p></form>';
 
-        echo '<hr><h2>翻译记录</h2>';echo '<p><strong>批量替换</strong></p>';echo '<form method="post" action="'.esc_url(admin_url('admin-post.php?action=synlang_memory_batch_replace')).'" style="margin:8px 0 12px 0">';echo '查找 <input type="text" name="find" style="width:220px"> ';echo '替换为 <input type="text" name="repl" style="width:220px"> ';echo '<input type="hidden" name="q" value="'.esc_attr($q).'">';echo '<input type="hidden" name="sl_json" value="'.esc_attr(wp_json_encode((array)$_GET['sl'] ?? [])).'">';echo '<input type="hidden" name="tl_json" value="'.esc_attr(wp_json_encode((array)$_GET['tl'] ?? [])).'">';echo '<button class="button" name="do" value="preview">预览影响</button> ';echo '<button class="button button-primary" name="do" value="apply" onclick="return confirm(\'确认执行批量替换？\')">执行</button>';echo '</form>';echo '<p><a class="button" href="'.esc_url(admin_url('admin-post.php?action=synlang_memory_export&fmt=csv')).'">导出 CSV</a> '.'<a class="button" href="'.esc_url(admin_url('admin-post.php?action=synlang_memory_export&fmt=json')).'">导出 JSON</a></p>';echo '<form method="post" action="'.esc_url(admin_url('admin-post.php?action=synlang_memory_import')).'" enctype="multipart/form-data" style="margin:8px 0 12px 0">';echo '<input type="file" name="file" accept=".csv,.json" required> <button class="button">导入</button></form>';
+        $batch_action = admin_url('admin-post.php?action=synlang_memory_batch_replace');
+        $export_csv_url = wp_nonce_url(admin_url('admin-post.php?action=synlang_memory_export&fmt=csv'), 'synlang_memory_export');
+        $export_json_url = wp_nonce_url(admin_url('admin-post.php?action=synlang_memory_export&fmt=json'), 'synlang_memory_export');
+        $import_action = admin_url('admin-post.php?action=synlang_memory_import');
+
+        echo '<hr><h2>翻译记录</h2>';
+        echo '<p><strong>批量替换</strong></p>';
+        echo '<form method="post" action="' . esc_url($batch_action) . '" style="margin:8px 0 12px 0">';
+        wp_nonce_field('synlang_memory_batch_replace');
+        echo '查找 <input type="text" name="find" style="width:220px"> ';
+        echo '替换为 <input type="text" name="repl" style="width:220px"> ';
+        echo '<input type="hidden" name="q" value="' . esc_attr($q) . '">';
+        echo '<input type="hidden" name="sl_json" value="' . esc_attr(wp_json_encode((array)$_GET['sl'] ?? [])) . '">';
+        echo '<input type="hidden" name="tl_json" value="' . esc_attr(wp_json_encode((array)$_GET['tl'] ?? [])) . '">';
+        echo '<button class="button" name="do" value="preview">预览影响</button> ';
+        echo '<button class="button button-primary" name="do" value="apply" onclick="return confirm(\'确认执行批量替换？\')">执行</button>';
+        echo '</form>';
+
+        echo '<p><a class="button" href="' . esc_url($export_csv_url) . '">导出 CSV</a> ' .
+             '<a class="button" href="' . esc_url($export_json_url) . '">导出 JSON</a></p>';
+
+        echo '<form method="post" action="' . esc_url($import_action) . '" enctype="multipart/form-data" style="margin:8px 0 12px 0">';
+        wp_nonce_field('synlang_memory_import');
+        echo '<input type="file" name="file" accept=".csv,.json" required> <button class="button">导入</button>';
+        echo '</form>';
         echo '<form method="post">'; wp_nonce_field('synmem_bulk','synmem_bulk_nonce');
         $table->prepare_items(); $table->display();
         echo '</form></div>';

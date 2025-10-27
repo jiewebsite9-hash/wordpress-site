@@ -228,6 +228,29 @@ add_filter('rank_math/frontend/canonical', function($url){
 }, 1);
 
 
+if (!function_exists('synlang_lite_is_reserved_path')) {
+    function synlang_lite_is_reserved_path($path) {
+        $trimmed = ltrim((string) $path, '/');
+        if ($trimmed === '') return false;
+        $first_segment = strtolower(strtok($trimmed, '/?#'));
+        if (!$first_segment) return false;
+        $reserved = [
+            'wp-admin',
+            'wp-login.php',
+            'wp-signup.php',
+            'wp-register.php',
+            'wp-json',
+            'wp-cron.php',
+            'wp-comments-post.php',
+            'xmlrpc.php',
+            'robots.txt',
+            'favicon.ico',
+        ];
+        if (in_array($first_segment, $reserved, true)) return true;
+        return strpos($trimmed, 'wp-admin/') === 0;
+    }
+}
+
 // === 7) Internal link prefixing to current language ===
 if (!function_exists('synlang_lite_prefix_url_for_lang')) {
     function synlang_lite_prefix_url_for_lang($url, $target, $default) {
@@ -260,6 +283,16 @@ if (!function_exists('synlang_lite_prefix_url_for_lang')) {
         $first = strtolower(explode('/', trim($path,'/'))[0] ?? '');
         if (isset($langs[$first])) {
             $path = preg_replace('~^/'.preg_quote($first,'~').'/~i', '/', $path);
+        }
+
+        $is_relative = empty($parsed['scheme']) && empty($parsed['host']);
+
+        // Skip reserved WordPress endpoints (admin, login, APIs)
+        if (synlang_lite_is_reserved_path($path)) {
+            // Restore original style (relative vs absolute)
+            $prefixed = ($path === '') ? '/' : $path;
+            $result = $prefixed . $query . $frag;
+            return $is_relative ? $result : ($scheme.'://'.$host.$result);
         }
 
         // If target is default language -> no prefix
@@ -351,8 +384,15 @@ if (!function_exists('synlang_lite_lang_url')) {
     if (isset($langs[$first])) {
         $path = preg_replace('~^/'.preg_quote($first,'~').'/~i', '/', $path);
     }
-    if ($path === '') $path = '/';
-    if (strtolower($lang_key) === strtolower($default)) {
+    if ($path === '' || $path === false) {
+        $path = '/';
+    } elseif ($path[0] !== '/') {
+        $path = '/' . $path;
+    }
+
+    if (synlang_lite_is_reserved_path($path)) {
+        $url = rtrim($base, '/') . $path;
+    } elseif (strtolower($lang_key) === strtolower($default)) {
         $url = rtrim($base, '/') . $path;
     } else {
         $prefix = $langs[strtolower($lang_key)]['prefix'] ?? ('/'.strtolower($lang_key).'/');

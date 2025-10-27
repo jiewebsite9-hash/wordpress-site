@@ -47,10 +47,21 @@ add_action('template_redirect', function () {
 
     // Whitelist: don't touch login/admin files or static assets.
     $untouched = [
-        'wp-admin', 'wp-login.php', 'robots.txt', 'favicon.ico', 'wp-json'
+        'wp-admin', 'wp-login.php', 'wp-signup.php', 'wp-register.php', 'wp-json',
+        'wp-cron.php', 'wp-comments-post.php', 'xmlrpc.php', 'robots.txt', 'favicon.ico'
     ];
     if (in_array($seg, $untouched, true)) return;
     if (preg_match('#\.(css|js|jpg|jpeg|png|gif|webp|svg|ico|bmp|pdf|zip|rar|7z|mp3|mp4|mov|avi|woff2?|ttf|eot)$#i', $path)) return;
+
+    $tail_for_check = $tail !== '' ? $tail : $seg;
+    if (function_exists('synlang_lite_is_reserved_path')) {
+        if (synlang_lite_is_reserved_path($tail_for_check)) return;
+    } else {
+        $tail_trimmed = ltrim($tail_for_check, '/');
+        $tail_head = strtolower(strtok($tail_trimmed, '/'));
+        if ($tail_head && in_array($tail_head, $untouched, true)) return;
+        if ($tail_head === 'wp-admin' && strpos($tail_trimmed, 'wp-admin/') === 0) return;
+    }
 
     // Compute canonical URL based on current (or inferred) language
     $cur = $core->current_lang();
